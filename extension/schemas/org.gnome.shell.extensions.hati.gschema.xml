@@ -9,7 +9,13 @@
     <key name="enabled" type="b">
       <default>false</default>
       <summary>Enable Hati cursor highlighter</summary>
-      <description>Master toggle for cursor highlighting</description>
+      <description>Master toggle for the ring, Spotlight and magnifier</description>
+    </key>
+
+    <key name="ring-enabled" type="b">
+      <default>true</default>
+      <summary>Show cursor ring</summary>
+      <description>Show the cursor ring, its borders, glow and click effects</description>
     </key>
 
     <key name="show-indicator" type="b">
@@ -223,7 +229,24 @@
     <key name="spotlight-enabled" type="b">
       <default>true</default>
       <summary>Enable Spotlight</summary>
-      <description>Darken screen and highlight cursor when key is held</description>
+      <description>Darken the screen around the cursor</description>
+    </key>
+
+    <key name="spotlight-mode" type="s">
+      <choices>
+        <choice value='hold'/>
+        <choice value='toggle'/>
+        <choice value='always'/>
+      </choices>
+      <default>'hold'</default>
+      <summary>Spotlight activation mode</summary>
+      <description>Activate Spotlight while holding a modifier, with a toggle shortcut, or continuously</description>
+    </key>
+
+    <key name="spotlight-toggle-shortcut" type="as">
+      <default>['&lt;Super&gt;&lt;Alt&gt;h']</default>
+      <summary>Toggle Spotlight shortcut</summary>
+      <description>GNOME Shell accelerators for turning Spotlight on and off in toggle mode</description>
     </key>
 
     <key name="spotlight-key" type="s">

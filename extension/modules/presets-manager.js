@@ -9,6 +9,7 @@ export class PresetsManager {
   constructor(settings, schema) {
     this._settings = settings;
     this._keys = [
+      "ring-enabled",
       "color",
       "rgb-enabled",
       "rgb-speed",
@@ -39,7 +40,9 @@ export class PresetsManager {
       "inertia-stiffness",
       "inertia-smoothness",
       "spotlight-enabled",
+      "spotlight-mode",
       "spotlight-key",
+      "spotlight-toggle-shortcut",
       "spotlight-opacity",
       "spotlight-size",
     ];
@@ -111,13 +114,7 @@ export class PresetsManager {
     const currentConfig = {};
 
     this._keys.forEach((key) => {
-      const value = this._settings.get_value(key);
-      const type = value.get_type_string();
-
-      if (type === "b") currentConfig[key] = value.get_boolean();
-      else if (type === "s") currentConfig[key] = value.get_string();
-      else if (type === "i") currentConfig[key] = value.get_int32();
-      else if (type === "d") currentConfig[key] = value.get_double();
+      currentConfig[key] = this._settings.get_value(key).deep_unpack();
     });
 
     const presets = await this.getPresets();
@@ -174,7 +171,12 @@ export class PresetsManager {
           if (schemaType === "b") {
             this._settings.set_boolean(key, Boolean(val));
           } else if (schemaType === "s") {
-            this._settings.set_string(key, String(val));
+            // Older presets saved the [string, length] tuple from get_string().
+            const text = Array.isArray(val) && val.length === 2 &&
+              typeof val[0] === "string" && Number.isInteger(val[1])
+              ? val[0]
+              : String(val);
+            this._settings.set_string(key, text);
           } else if (schemaType === "i") {
             let intVal = parseInt(val, 10);
             if (isNaN(intVal)) throw new Error(`Invalid integer: ${val}`);
@@ -183,6 +185,14 @@ export class PresetsManager {
             let doubleVal = parseFloat(val);
             if (isNaN(doubleVal)) throw new Error(`Invalid double: ${val}`);
             this._settings.set_double(key, doubleVal);
+          } else if (schemaType === "as") {
+            if (
+              !Array.isArray(val) ||
+              !val.every((item) => typeof item === "string")
+            ) {
+              throw new Error("Expected a list of accelerator strings");
+            }
+            this._settings.set_strv(key, val);
           } else {
             console.warn(
               `[Hati Presets] Unsupported schema type: ${schemaType} for key ${key}`,

@@ -12,10 +12,17 @@ export function buildCoreGroup(settings) {
 
   const enableRow = new Adw.SwitchRow({
     title: "Enable Hati",
-    subtitle: "Show cursor highlight",
+    subtitle: "Enable the cursor ring, Spotlight and magnifier",
   });
   settings.bind("enabled", enableRow, "active", Gio.SettingsBindFlags.DEFAULT);
   group.add(enableRow);
+
+  const ringRow = new Adw.SwitchRow({
+    title: "Show Cursor Ring",
+    subtitle: "Show the ring, its borders, glow and click effects",
+  });
+  settings.bind("ring-enabled", ringRow, "active", Gio.SettingsBindFlags.DEFAULT);
+  group.add(ringRow);
 
   const indicatorRow = new Adw.SwitchRow({
     title: "Show Panel Icon",
@@ -36,7 +43,7 @@ export function buildCoreGroup(settings) {
 
   const shapeRow = new Adw.ComboRow({
     title: "Shape",
-    subtitle: "Highlight shape",
+    subtitle: "Shape of the ring and Spotlight opening",
     model: shapeModel,
   });
 

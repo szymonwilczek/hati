@@ -80,10 +80,33 @@ If you don't have `make` installed, you can use the provided script:
 
 Settings can be accessed via the **Extensions** app or by right-clicking the extension icon if enabled. 
 
-- **Appearance:** Shape (Circle/Square), Size, Colors, Opacity, Border Weight.
+- **Appearance:** Show Cursor Ring, Shape (Circle/Square), Size, Colors, Opacity, Border Weight.
 - **Behavior:** Auto-hide timeout, Inertia physics sliders.
 - **Utilities:** Spotlight configuration, Magnifier zoom level & keys.
 - **Presets:** Built-in collections, **Import/Export** functionality to share configs.
+
+### Spotlight
+
+Keep **Enable Hati** on and turn off **Show Cursor Ring** under **Appearance → Core**
+to use Spotlight or the magnifier without the ring, borders, glow, or ring click
+effects. All three features retain their settings.
+
+Under **Behavior → Spotlight**, enable Spotlight and choose an activation mode.
+
+| Mode | Behavior |
+|------|----------|
+| Hold a Modifier | Hold the configured modifier (Alt by default) for as long as Spotlight should appear. |
+| Toggle with a Shortcut | Press the shortcut once to turn Spotlight on and again to turn it off. Click **Toggle Shortcut** to record a new combination or restore the default (Super+Alt+H). |
+| Always On | Show Spotlight whenever Hati and Spotlight are enabled. |
+
+GNOME Shell handles the toggle shortcut globally in the desktop and overview.
+Choose a combination with Ctrl, Alt, or Super that GNOME or another extension
+has not reserved. The hold
+mode uses the compositor's modifier mask, so left and right variants can both
+activate it. The activation mode and shortcut are saved in GSettings and included
+in presets. Toggling Spotlight on applies to the current run of Hati. Use
+**Always On** to restore Spotlight automatically when Hati starts. Spotlight
+hides on the lock screen and resumes on unlock.
 
 ## Contributing
 
@@ -94,6 +117,38 @@ Debug logging is off by default. To enable it, set `HATI_DEBUG=1` in the environ
 ```bash
 HATI_DEBUG=1 dbus-run-session gnome-shell --devkit
 ```
+
+### Verifying ring visibility and Spotlight
+
+Run `glib-compile-schemas --strict --dry-run extension/schemas` to check the
+schema. With the development build loaded in a GNOME Shell Wayland test session,
+check the following in Hati's preferences.
+
+1. With the ring visible, try both mouse buttons, glow, RGB, inertia, auto-hide
+   and the magnifier. Turn off **Show Cursor Ring** and confirm the entire ring
+   disappears while the magnifier still responds to its modifier. Restore the
+   ring and confirm its appearance and behavior settings are retained.
+2. With the ring hidden and **Hold a Modifier** selected, hold and release the
+   configured key over a focused Wayland app. Confirm Spotlight follows the
+   pointer and disappears after release.
+3. Select **Toggle with a Shortcut**. Press the shortcut over an app and in the
+   overview, then hold it down to check that auto-repeat does not toggle
+   repeatedly. Record another combination and confirm it takes effect
+   immediately. Toggle rapidly during the fade to check for overlapping
+   overlays.
+4. Select **Always On**. Confirm the overlay follows the pointer, ignores the
+   ring's auto-hide delay, and responds to changes in size, opacity, rotation,
+   and shape. Lock and unlock the session. Where available, change the monitor
+   layout while Spotlight is active and check the overlay covers the stage.
+5. Turn off **Enable Spotlight**, then turn off **Enable Hati**, including
+   during a fade. Confirm the overlay clears and no shortcut still activates it.
+   Reopen preferences and apply a saved preset to verify that ring visibility,
+   the mode and the shortcut persist.
+
+The ring's drawing area and effects are released while it is hidden. Spotlight
+uses one overlay through fade reversals and releases it when the fade finishes.
+The shared frame clock pauses when the visuals settle. Idle polling remains for
+enabled features that need modifier or button state over Wayland clients.
 
 ## License
 

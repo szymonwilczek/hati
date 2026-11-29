@@ -56,6 +56,9 @@ export class Magnifier {
     this._config = null;
     this._readConfig();
     this._settingsChangedId = this._settings.connect("changed", (_s, key) => {
+      if (key === "magnifier-enabled" || key === "magnifier-key") {
+        this._keyPressed = false;
+      }
       if (CONFIG_KEYS.includes(key)) this._readConfig();
     });
   }
@@ -140,7 +143,7 @@ export class Magnifier {
    * Get activation mask based on settings
    */
   getActivationMask() {
-    return this._config.activationMask;
+    return this._config.enabled ? this._config.activationMask : 0;
   }
 
   /**
@@ -148,6 +151,8 @@ export class Magnifier {
    * @returns {boolean} - true if event was handled
    */
   handleKeyEvent(event) {
+    if (!this._config.enabled) return false;
+
     const type = event.type();
     if (
       type !== Clutter.EventType.KEY_PRESS &&
@@ -199,8 +204,8 @@ export class Magnifier {
    * Activate magnifier with spring animation
    */
   activate() {
-    if (!this._group) return;
     if (!this._config.enabled) return;
+    if (!this._group) this.init();
 
     const isInterruptedExit = this._group.visible && this._group.opacity > 0;
     if (this._active && !isInterruptedExit) {
@@ -367,6 +372,7 @@ export class Magnifier {
     if (this._clipEffect && this._group) {
       this._group.remove_effect(this._clipEffect);
       this._clipEffect = null;
+      this._shapeEffect = null;
     }
   }
 }

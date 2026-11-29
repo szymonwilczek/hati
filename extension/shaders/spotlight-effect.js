@@ -17,11 +17,12 @@ export const SpotlightEffect = GObject.registerClass(
       };
     }
 
-    updateUniforms(params) {
-      const { x, y, size, opacity, shape, radius, rotation, width, height } =
-        params;
-
+    updatePosition(x, y) {
       this.setUniformFloat("u_pos", 2, [x, y]);
+      this.queue_repaint();
+    }
+
+    updateUniforms({ size, opacity, shape, radius, rotation, width, height }) {
       this.setUniformFloat("u_size", 1, [size]);
       this.setUniformFloat("u_opacity", 1, [opacity]);
       this.setUniformFloat("u_shape", 1, [shape]);
