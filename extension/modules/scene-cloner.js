@@ -103,6 +103,8 @@ export class SceneCloner {
   }
 
   _transformClone(clone, curX, curY, zoom, diameter) {
+    if (!clone.source) return;
+
     let sourceX = 0;
     let sourceY = 0;
 
